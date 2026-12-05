@@ -77,7 +77,7 @@ function resolveSafe(rel="") {
   return target;
 }
 function safeName(name) {
-  if(typeof name!=="string" || !name.trim() || name==="." || name===".." || name.includes("/") || name.includes("\\\\") || name.includes("\\u0000")) throw Object.assign(new Error("Invalid file or folder name"),{status:400});
+  if(typeof name!=="string" || !name.trim() || name==="." || name===".." || name.includes("/") || name.includes("\\") || name.includes("\0")) throw Object.assign(new Error("Invalid file or folder name"),{status:400});
   return name.trim();
 }
 function relPosix(p) { return path.relative(ROOT,p).split(path.sep).join("/"); }
