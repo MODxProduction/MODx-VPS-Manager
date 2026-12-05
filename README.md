@@ -1,46 +1,55 @@
-# MODx VPS Manager
+# MODx VPS Manager — Vite + Node
 
-A self-hosted Flask file manager with login, uploads, basic file operations and ZIP backups.
+Premium self-hosted VPS file manager. The frontend is built with Vite; filesystem access and ZIP backups are handled by the Node.js server.
 
-## Run
+## Requirements
+- Node.js 18+
+- npm
 
+## Install and run
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python app.py
-```
-
+npm install
+npm run build
+npm start
+``
 Open `http://YOUR_SERVER_IP:5000`.
 
-## Configuration
+## Development
+Run the API server in one terminal: `npm run server`
+Run Vite in another: `npm run dev`
+Open the Vite URL printed in the terminal (normally port 5173).
 
-Set environment variables before starting:
+## Login defaults
+- Username: `MODxVPS`
+- Password: `MODxVPS`
 
-- `MODX_USERNAME` / `MODX_PASSWORD`: login credentials (defaults are both `MODxVPS`, as requested).
-- `FILE_ROOT`: directory exposed in the manager and included in backups. Defaults to this project directory.
-- `SECRET_KEY`: persistent random Flask session key.
-- `HOST` / `PORT`: bind address and port.
-- `MAX_UPLOAD_MB`: maximum upload size (default 512).
-- `COOKIE_SECURE=1`: enable secure cookies when served over HTTPS.
+## Environment
+- `MODX_USERNAME`, `MODX_PASSWORD`: login credentials.
+- `FILE_ROOT`: directory exposed and backed up (defaults to project working directory).
+- `SESSION_SECRET`: persistent secret for session token hashing.
+- `PORT`, `HOST`: server bind settings (defaults 5000 and 0.0.0.0).
+- `MAX_UPLOAD_MB`: upload limit per file (default 512).
+- `COOKIE_SECURE=1`: Secure cookie when served over HTTPS.
+- `TRUST_PROXY`: Express trust proxy setting behind a reverse proxy.
 
 Example:
-
 ```bash
 export MODX_USERNAME='MODxVPS'
-export MODX_PASSWORD='change-this-long-password'
-export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
-export FILE_ROOT='/srv'
+export MODX_PASSWORD='use-a-long-unique-password'
+export SESSION_SECRET="$(openssl rand -hex 48)"
+export FILE_ROOT='/srv/my-data'
 export COOKIE_SECURE=1
-python app.py
-```
+npm start
+``
 
-## Important security notes
+## Features
+- Login-protected file browser
+- Create folders and files
+- Multiple file uploads
+- Download, rename, delete
+- Small text-file preview and editing
+- ZIP backup streamed from the selected workspace
+- Responsive Vercel-inspired dark interface
 
-- Do not expose this app directly to the public internet with the default password. Change it and put the app behind HTTPS (for example, Nginx + a TLS certificate).
-- The manager is restricted to `FILE_ROOT`. It does not grant arbitrary access outside that directory.
-- ZIP backup includes regular files under `FILE_ROOT`, skips symlinks and common dependency/cache folders, and does not follow symlinked directories.
-- Avoid setting `FILE_ROOT=/` on a public server: this can expose credentials, SSH keys, system configuration and other sensitive data. Prefer a dedicated data/application directory or a carefully selected backup root.
-- Run under a dedicated Linux user with only the filesystem permissions it needs. Do not run as root unless you understand the consequences.
-
-This is a lightweight single-admin utility, not a hardened multi-user hosting control panel.
+## Security
+Do not expose the default password publicly. Change it, use HTTPS, and run Node under a dedicated low-privilege system account. Set `FILE_ROOT` to a deliberate data directory; do not point it at `/` or your entire home directory on a public VPS. Backups include the selected workspace, excluding common dependency/cache folders and symlinks. This is a lightweight single-admin tool, not a hardened hosting control panel.
