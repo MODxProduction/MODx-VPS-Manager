@@ -1,4 +1,4 @@
-import os, io, zipfile, secrets, shutil, mimetypes
+import os, tempfile, zipfile, secrets, shutil, mimetypes
 from pathlib import Path
 from functools import wraps
 from flask import Flask, request, session, redirect, url_for, render_template, jsonify, send_file, abort
@@ -175,7 +175,7 @@ def api_delete():
 @login_required
 def backup():
     # Backup only the configured FILE_ROOT; skip virtual/system trees and avoid following symlinks.
-    memory=io.BytesIO(); count=0
+    memory=tempfile.SpooledTemporaryFile(max_size=64*1024*1024, mode="w+b"); count=0
     skip={".git","__pycache__","node_modules",".venv","venv"}
     with zipfile.ZipFile(memory,"w",zipfile.ZIP_DEFLATED,compresslevel=5) as z:
         for base, dirs, files in os.walk(ROOT_DIR, followlinks=False):
