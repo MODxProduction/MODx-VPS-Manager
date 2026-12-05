@@ -57,13 +57,14 @@ function auth(req,res,next) {
   next();
 }
 function csrf(req,res,next) {
-  if (!req.session || !req.headers["x-csrf-token"] || !crypto.timingSafeEqual(Buffer.from(String(req.headers["x-csrf-token"])),Buffer.from(req.session.csrf))) {
+  const supplied=Buffer.from(String(req.headers["x-csrf-token"]||"")), expected=Buffer.from(req.session?.csrf||"");
+  if (!req.session || supplied.length!==expected.length || !crypto.timingSafeEqual(supplied,expected)) {
     return res.status(403).json({error:"Invalid security token"});
   }
   next();
 }
 function resolveSafe(rel="") {
-  if (typeof rel!=="string" || rel.includes("\\0")) throw Object.assign(new Error("Invalid path"),{status:400});
+  if (typeof rel!=="string" || rel.includes("\u0000")) throw Object.assign(new Error("Invalid path"),{status:400});
   const target=path.resolve(ROOT,rel);
   if (target!==ROOT && !target.startsWith(ROOT+path.sep)) throw Object.assign(new Error("Path outside workspace"),{status:403});
   let current=ROOT;
