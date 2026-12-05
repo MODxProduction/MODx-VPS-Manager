@@ -14,6 +14,9 @@ npm start
 ``
 Open `http://YOUR_SERVER_IP:5000`.
 
+## Important: deployment
+This application must run as a **Node.js process on the VPS whose files you want to manage**. A Vite build or static Vercel deployment only serves the browser UI; it does not run `server.js` and cannot access your VPS filesystem. If you serve the UI from another domain, configure that domain's reverse proxy so `/api/*`, `/auth/*`, and `/backup` are forwarded to the Node server on the VPS. The simplest setup is to build and run this project directly on the VPS with `npm run build && npm start`, then point your domain/reverse proxy to port `5000`.
+
 ## Development
 Run the API server in one terminal: `npm run server`
 Run Vite in another: `npm run dev`
